@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة متابعة البرامج — نائب الرئيس للتطوير والتخطيط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=6">
+</head>
+<body class="dash">
+<header class="topbar">
+  <a class="logo" href="index.html" title="الصفحة الرئيسية"><img src="assets/logo.png" alt="جامعة القدس"></a>
+  <div class="brand">
+    <small>نائب الرئيس للتطوير والتخطيط</small>
+    <strong>لوحة متابعة البرامج الأكاديمية</strong>
+  </div>
+  <span class="spacer"></span>
+  <span class="save-state" id="saveState" aria-live="polite"></span>
+  <div class="actions">
+    <button class="btn primary" id="btnAdd" type="button">إضافة ملفات</button>
+    <button class="btn ghost" id="btnCsv" type="button" hidden>تصدير جدول (Excel)</button>
+    <button class="btn ghost" id="btnPrint" type="button" hidden>طباعة / PDF</button>
+    <button class="btn ghost" id="btnSample" type="button">تحميل مثال</button>
+    <button class="btn ghost" id="btnClear" type="button" hidden>مسح الكل</button>
+  </div>
+</header>
+<main class="dash-main" id="main"></main>
+<script src="assets/schema.js?v=6"></script>
+<script src="assets/sample-tax.js?v=6"></script>
+<script src="assets/core.js?v=6"></script>
+<script src="assets/dashboard.js?v=6"></script>
+</body>
+</html>
