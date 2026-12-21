@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التقييم الذاتي للبرامج الأكاديمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css?v=5">
+</head>
+<body class="landing">
+<header class="hero">
+  <div class="in">
+    <img class="hero-logo" src="assets/logo.png" alt="جامعة القدس">
+    <small>وحدة ضمان الجودة</small>
+    <h1 id="t"></h1>
+    <p id="lead"></p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="doors">
+    <a class="door" href="form.html">
+      <span class="tag">للبرامج الأكاديمية</span>
+      <h2>تعبئة نموذج التقييم الذاتي</h2>
+      <p>يعبّئ البرنامج أقسام النموذج الأحد عشر. يُحفظ العمل تلقائياً على الجهاز، ثم يُصدَّر ملف يُرسل إلى وحدة ضمان الجودة، مع إمكانية الطباعة PDF.</p>
+      <span class="go">فتح النموذج ←</span>
+    </a>
+    <a class="door" href="review.html">
+      <span class="tag">لموظفي وحدة ضمان الجودة</span>
+      <h2>تقييم برنامج</h2>
+      <p>يُفتح ملف البرنامج، وتُعرض إجاباته للقراءة، ويضع المقيّم تقديراً وملاحظات لكل بند، ثم يصدّر التقييم أو يطبعه.</p>
+      <span class="go">فتح صفحة التقييم ←</span>
+    </a>
+  </div>
+
+  <h2 class="h" id="aimsLead"></h2>
+  <ol class="aims" id="aims"></ol>
+
+  <h2 class="h" id="compTitle"></h2>
+  <ol class="comp-list" id="comps"></ol>
+
+  <div class="panel lead" style="margin-top:28px">
+    <p id="closing" style="margin:0"></p>
+  </div>
+  <p class="muted small">يعمل الموقع بالكامل داخل المتصفح ولا يرسل البيانات إلى أي خادم. تُحفظ الإجابات على الجهاز المستخدم، ويُنقل العمل بين الأجهزة والجهات عبر ملفات التصدير.</p>
+</div>
+<script src="assets/schema.js?v=5"></script>
+<script>
+  (function () {
+    var S = window.QA_SCHEMA, it = S.intro;
+    var set = function (id, t) { document.getElementById(id).textContent = t; };
+    set("t", it.title); set("lead", it.lead); set("aimsLead", it.aimsLead); set("closing", it.closing);
+    set("compTitle", S.summary.title);
+    it.aims.forEach(function (a) { var li = document.createElement("li"); li.textContent = a; document.getElementById("aims").append(li); });
+    S.summary.items.forEach(function (a) { var li = document.createElement("li"); li.textContent = a; document.getElementById("comps").append(li); });
+  })();
+</script>
+</body>
+</html>
