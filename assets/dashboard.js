@@ -781,7 +781,7 @@
   document.getElementById("btnBackup").addEventListener("click", exportBackup);
   document.getElementById("btnPrint").addEventListener("click", () => window.print());
   document.getElementById("btnSample").addEventListener("click", () => {
-    ingest(QA.clone(window.QA_SAMPLE_TAX), "مثال"); save(); render(); QA.toast("أُضيف مثال برنامج الضرائب");
+    ingest(QA.clone(window.QA_SAMPLE), "مثال"); save(); render(); QA.toast("أُضيف مثال ببيانات وهمية");
   });
   document.getElementById("btnClear").addEventListener("click", () => {
     if (!confirm("إزالة كل برامج «" + cycle().name + "» من اللوحة؟ (لا يؤثر ذلك على ملفات البرامج نفسها)")) return;

@@ -129,7 +129,7 @@
       h("p", { class: "muted" }, "اسحب ملف JSON الذي صدّره البرنامج من صفحة التعبئة وأفلته هنا، أو اختره من جهازك. يمكن أيضاً فتح ملف تقييم محفوظ سابقاً لمتابعته."),
       h("div", { class: "chips", style: "justify-content:center;margin-top:14px" },
         h("button", { class: "btn primary", type: "button", onclick: async () => { const f = await QA.pickFile(); if (f) openFile(f); } }, "اختيار ملف"),
-        h("button", { class: "btn line", type: "button", onclick: async () => { await files.clear().catch(() => {}); startReview(QA.clone(window.QA_SAMPLE_TAX)); } }, "تجربة بمثال: برنامج محاسبة الضرائب")));
+        h("button", { class: "btn line", type: "button", onclick: async () => { await files.clear().catch(() => {}); startReview(QA.clone(window.QA_SAMPLE)); } }, "تجربة بمثال وهمي")));
     drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
     drop.addEventListener("dragleave", () => drop.classList.remove("over"));
     drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) openFile(e.dataTransfer.files[0]); });

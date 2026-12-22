@@ -88,7 +88,7 @@
   function loadSample() {
     if (!QA.isEmpty(answers, ["year"]) && !confirm("سيستبدل المثال ما هو مدخل حالياً. متابعة؟")) return;
     files.clear().catch(() => {});
-    answers = QA.clone(window.QA_SAMPLE_TAX.answers); save(); render(); QA.toast("تم تحميل بيانات برنامج محاسبة الضرائب كمثال");
+    answers = QA.clone(window.QA_SAMPLE.answers); save(); render(); QA.toast("تم تحميل مثال ببيانات وهمية");
   }
   function clearAll() {
     if (!confirm("مسح جميع الإجابات المحفوظة على هذا الجهاز؟ (صدّر الملف أولاً إن أردت الاحتفاظ بنسخة)")) return;
