@@ -75,6 +75,8 @@ h1, h2, h3, h4 { line-height: 1.35; margin: 0; }
   width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
   background: #e2ded4; font-size: 12.5px; font-weight: 700;
 }
+.sidenav a.done .n { background: #2e8b57; color: #fff; }
+.sidenav a.done.active .n { box-shadow: 0 0 0 2px #fff; }
 .sidenav .p { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 .sidenav a.active .p { color: #c9d2e6; }
 .sidenav .p.full { color: var(--ok); font-weight: 700; }

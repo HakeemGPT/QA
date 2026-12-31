@@ -818,7 +818,9 @@
       const [d, t] = progressFn(s);
       const p = navEl.querySelector(`[data-sec="${s.id}"] .p`);
       p.textContent = d + "/" + t;
-      p.classList.toggle("full", t > 0 && d === t);
+      const full = t > 0 && d === t;
+      p.classList.toggle("full", full);
+      p.parentElement.classList.toggle("done", full); // دائرة الرقم خضراء عند اكتمال القسم
     });
     update();
     const io = new IntersectionObserver((ents) => ents.forEach((e) => {
