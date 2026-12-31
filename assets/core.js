@@ -37,6 +37,13 @@
   };
   QA.isEmpty = isEmpty;
 
+  // تأكيد قبل حذف أي صف أو نص فيه بيانات؛ الفارغ يُحذف مباشرة. what: وصف المحذوف، label: نص يدل عليه، extra: تنبيه إضافي
+  const okToDelete = (value, what, label, extra) => {
+    if (isEmpty(value)) return true;
+    const t = String(label == null ? "" : label).replace(/\s+/g, " ").trim();
+    return confirm("حذف " + what + (t ? " «" + (t.length > 70 ? t.slice(0, 69) + "…" : t) + "»" : "") + "؟\n" + (extra ? extra + "\n" : "") + "لا يمكن التراجع عن الحذف.");
+  };
+
   const num = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
   const fmt = (v) => (v == null ? "" : Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100));
   const pct = (v) => (v == null || !isFinite(v) ? "" : (Math.round(v * 1000) / 10) + "%");
@@ -208,7 +215,12 @@
         });
         if (!ctx.ro) tr.append(h("td", { class: "del" }, h("button", {
           class: "icon-btn", type: "button", title: "حذف الصف", "aria-label": "حذف الصف",
-          onclick: () => { rows.splice(rows.indexOf(row), 1); ctx.changed(); draw(); },
+          onclick: () => {
+            const data = Object.assign({}, row);
+            if (cfg.firstCol) delete data[cfg.firstCol.id]; // السنة وحدها لا تُعدّ بيانات
+            if (!okToDelete(data, "الصف " + (i + 1), row.name || (cfg.firstCol && row[cfg.firstCol.id]))) return;
+            rows.splice(rows.indexOf(row), 1); ctx.changed(); draw();
+          },
         }, "×")));
         tbody.append(tr);
       });
@@ -299,7 +311,7 @@
             } }, f.name),
             h("span", { class: "muted small" }, " " + QA.fmtSize(f.size)),
             ctx.ro ? null : h("button", { class: "icon-btn", type: "button", title: "حذف الملف", "aria-label": "حذف الملف " + f.name, onclick: async () => {
-              if (!confirm("حذف الملف «" + f.name + "»؟")) return;
+              if (!confirm("حذف الملف «" + f.name + "»؟\nلا يمكن التراجع عن الحذف.")) return;
               await store.del(f.id);
               upd("files", (cur().files || []).filter((x) => x.id !== f.id));
               draw();
@@ -342,7 +354,7 @@
       arr.forEach((txt, i) => holder.append(h("div", { class: "list-row" },
         h("span", { class: "k" }, i + 1),
         h("textarea", { rows: 1, value: txt, oninput: (e) => { arr[i] = e.target.value; ctx.changed(); } }),
-        h("button", { class: "icon-btn", type: "button", title: "حذف", "aria-label": "حذف", onclick: () => { arr.splice(i, 1); ctx.changed(); draw(); } }, "×"))));
+        h("button", { class: "icon-btn", type: "button", title: "حذف", "aria-label": "حذف", onclick: () => { if (!okToDelete(arr[i], "البند " + (i + 1), arr[i])) return; arr.splice(i, 1); ctx.changed(); draw(); } }, "×"))));
       holder.append(h("button", { class: "btn line small add-row", type: "button", onclick: () => { arr.push(""); ctx.changed(); draw(); } }, "+ إضافة " + (b.itemLabel || "بند")));
     };
     draw();
@@ -416,7 +428,11 @@
         arr.forEach((t, i) => holder.append(h("div", { class: "list-row" },
           h("span", { class: "k" }, d.code + (i + 1)),
           h("textarea", { rows: 1, value: t, "aria-label": d.code + (i + 1), oninput: (e) => { arr[i] = e.target.value; ctx.changed(); ctx.emit("ilo-text"); } }),
-          h("button", { class: "icon-btn", type: "button", title: "حذف", "aria-label": "حذف", onclick: () => { arr.splice(i, 1); ctx.changed(); ctx.emit("ilo"); draw(); } }, "×"))));
+          h("button", { class: "icon-btn", type: "button", title: "حذف", "aria-label": "حذف", onclick: () => {
+            const later = i < arr.length - 1 ? "سيتغيّر ترقيم المخرجات التي بعده، فراجع جداول الربط بعد الحذف." : "";
+            if (!okToDelete(arr[i], "المخرج " + d.code + (i + 1), arr[i], later)) return;
+            arr.splice(i, 1); ctx.changed(); ctx.emit("ilo"); draw();
+          } }, "×"))));
         holder.append(h("button", { class: "btn line small add-row", type: "button", onclick: () => { arr.push(""); ctx.changed(); ctx.emit("ilo"); draw(); } }, "+ إضافة مخرج"));
       };
       draw();
@@ -452,7 +468,7 @@
               ctx.changed();
             } }));
         }),
-        ctx.ro ? null : h("td", { class: "del" }, h("button", { class: "icon-btn", type: "button", "aria-label": "حذف الصف", onclick: () => { arr.splice(arr.indexOf(row), 1); ctx.changed(); draw(); } }, "×")))));
+        ctx.ro ? null : h("td", { class: "del" }, h("button", { class: "icon-btn", type: "button", "aria-label": "حذف الصف", onclick: () => { if (!okToDelete(row, "الصف " + (i + 1), row.name || row.course)) return; arr.splice(arr.indexOf(row), 1); ctx.changed(); draw(); } }, "×")))));
       holder.append(h("div", { class: "tbl-wrap" }, h("table", { class: "grid matrix" }, thead, tbody)));
       if (!ctx.ro) holder.append(h("button", { class: "btn line small add-row", type: "button", onclick: () => { arr.push({}); ctx.changed(); draw(); } }, "+ إضافة صف"));
     };
@@ -675,7 +691,7 @@
           h("summary", null, title, h("span", { class: "sp" }),
             ctx.ro ? null : h("button", { class: "btn line small danger", type: "button", onclick: (e) => {
               e.preventDefault();
-              if (!confirm("حذف هذه السيرة الذاتية؟")) return;
+              if (!confirm("حذف هذه السيرة الذاتية؟\nلا يمكن التراجع عن الحذف.")) return;
               arr.splice(i, 1); ctx.changed(); draw();
             } }, "حذف")),
           body);
