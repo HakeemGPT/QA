@@ -411,6 +411,24 @@
     ["A", "B", "C", "D"].forEach((d) => (o[d] || []).forEach((t, i) => res.push({ code: d + (i + 1), text: t, dom: d })));
     return res;
   };
+  /* الربط مخزَّن برمز المخرج (B1، B2…) والرمز يتبع ترتيبه، فعند الحذف يُحذف ربط المخرج وتنتقل روابط ما بعده مع مخرجاتها */
+  const iloBlocks = (types) => S.sections.flatMap((s) => s.blocks).filter((x) => types.includes(x.type)).map((x) => x.id);
+  QA.iloLinked = (a, code) => iloBlocks(["mapping", "clomap"]).some((id) => (a[id] || []).some((r) => r && (r.links || []).includes(code))) ||
+    iloBlocks(["practices"]).some((id) => !isEmpty((a[id] || {})[code]));
+  QA.removeIlo = (a, dom, i) => {
+    const gone = i + 1;
+    const move = (code) => { // null = المخرج المحذوف نفسه
+      const n = code[0] === dom ? Number(code.slice(1)) : 0;
+      return n === gone ? null : n > gone ? dom + (n - 1) : code;
+    };
+    a.ilo[dom].splice(i, 1);
+    iloBlocks(["mapping", "clomap"]).forEach((id) => (a[id] || []).forEach((r) => {
+      if (r && r.links) r.links = r.links.map(move).filter(Boolean);
+    }));
+    iloBlocks(["practices"]).forEach((id) => {
+      if (a[id]) a[id] = Object.fromEntries(Object.entries(a[id]).map(([c, v]) => [move(c), v]).filter(([c]) => c));
+    });
+  };
   R.outcomes = (ctx, b) => {
     const out = h("div");
     out.append(h("p", { class: "bnote" }, b.note));
@@ -429,9 +447,9 @@
           h("span", { class: "k" }, d.code + (i + 1)),
           h("textarea", { rows: 1, value: t, "aria-label": d.code + (i + 1), oninput: (e) => { arr[i] = e.target.value; ctx.changed(); ctx.emit("ilo-text"); } }),
           h("button", { class: "icon-btn", type: "button", title: "حذف", "aria-label": "حذف", onclick: () => {
-            const later = i < arr.length - 1 ? "سيتغيّر ترقيم المخرجات التي بعده، فراجع جداول الربط بعد الحذف." : "";
-            if (!okToDelete(arr[i], "المخرج " + d.code + (i + 1), arr[i], later)) return;
-            arr.splice(i, 1); ctx.changed(); ctx.emit("ilo"); draw();
+            const linked = QA.iloLinked(ctx.a, d.code + (i + 1));
+            if (!okToDelete([arr[i], linked], "المخرج " + d.code + (i + 1), arr[i], linked ? "سيُحذف معه ربطه بالمساقات وبممارسات التعليم والتقييم." : "")) return;
+            QA.removeIlo(ctx.a, d.code, i); ctx.changed(); draw(); ctx.emit("ilo");
           } }, "×"))));
         holder.append(h("button", { class: "btn line small add-row", type: "button", onclick: () => { arr.push(""); ctx.changed(); ctx.emit("ilo"); draw(); } }, "+ إضافة مخرج"));
       };
